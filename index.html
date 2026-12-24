@@ -377,7 +377,8 @@ html.js .rise.in{opacity:1;transform:none}
       </div>
       <div class="two" style="margin-top:36px;align-items:start">
         <div id="qrBox" class="rise">
-          <h3>分享這一頁</h3>
+          <h3>掃碼分享這一頁</h3>
+          <div id="qrCanvas"></div>
           <p style="margin-top:14px">把 Claire 的頁面，分享給想認識她的夥伴。</p>
           <button class="btn" type="button" id="shareBtn">分享這一頁</button>
           <p id="shareMsg" aria-live="polite"></p>
@@ -604,7 +605,25 @@ function sharePage(title){
   })}
 }
 document.getElementById('shareBtn').addEventListener('click',function(){sharePage()});
-/* 分享卡 */
+/* QR（㊲）懶載入 */
+var qrDone=false;
+function loadQR(){
+  if(qrDone)return;qrDone=true;
+  var s=document.createElement('script');
+  s.src='https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js';
+  s.onload=function(){
+    try{
+      var q=qrcode(0,'M');q.addData('https://event.bymyway.com/curated/claire-zhengui/');q.make();
+      var n=q.getModuleCount(),cell=7,pad=3,size=(n+pad*2)*cell;
+      var cv=document.createElement('canvas');cv.width=size;cv.height=size;
+      var ctx=cv.getContext('2d');ctx.fillStyle='#ffffff';ctx.fillRect(0,0,size,size);ctx.fillStyle='#7c1620';
+      for(var r=0;r<n;r++)for(var c=0;c<n;c++)if(q.isDark(r,c))ctx.fillRect((c+pad)*cell,(r+pad)*cell,cell,cell);
+      document.getElementById('qrCanvas').appendChild(cv);
+    }catch(e){}
+  };
+  document.head.appendChild(s);
+}
+new IntersectionObserver(function(es,o){es.forEach(function(e){if(e.isIntersecting){loadQR();o.disconnect()}})},{rootMargin:'400px'}).observe(document.getElementById('qrBox'));
 /* 段落導覽（⑲）＋回頂（㊿） */
 var sections=[].slice.call(document.querySelectorAll('main section[data-nav]'));
 var dots=document.getElementById('dots');
